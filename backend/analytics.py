@@ -7,9 +7,15 @@ def resample_ticks(raw_data: pd.DataFrame, timeframe: str) -> pd.DataFrame:
     if raw_data.empty:
         return pd.DataFrame()
 
+    # FIX: Handle Pandas FutureWarning ('T' is deprecated, use 'min')
+    # This automatically converts '1T' -> '1min', '5T' -> '5min'
+    if 'T' in timeframe:
+        timeframe = timeframe.replace('T', 'min')
+
     # VWAP Calculation for 'Close'
     price_vol = raw_data['price'] * raw_data['volume']
     
+    # Resample Open, High, Low
     ohlc = raw_data['price'].resample(timeframe).agg({
         'open': 'first',
         'high': 'max',
@@ -21,11 +27,12 @@ def resample_ticks(raw_data: pd.DataFrame, timeframe: str) -> pd.DataFrame:
     pv_sum = price_vol.resample(timeframe).sum()
     ohlc['close'] = pv_sum / vol_sum
     
-    # Fallback to simple close if volume is 0
+    # Fallback to simple close if volume is 0 (no trades in that interval)
     simple_close = raw_data['price'].resample(timeframe).last()
     ohlc['close'] = ohlc['close'].fillna(simple_close)
     
     ohlc['volume'] = vol_sum
+    
     return ohlc.dropna()
 
 def calculate_ols_metrics(df_y: pd.DataFrame, df_x: pd.DataFrame, window: int = 60) -> pd.DataFrame:

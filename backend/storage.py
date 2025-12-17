@@ -43,6 +43,8 @@ def insert_tick(symbol: str, timestamp: float, price: float, volume: float):
     """Inserts a single trade tick."""
     conn = get_db_connection()
     cursor = conn.cursor()
+    # Ensure standard ISO format (always includes microseconds if present, but exact seconds might drop them)
+    # We use isoformat() which is standard.
     iso_timestamp = datetime.utcfromtimestamp(timestamp / 1000.0).isoformat()
     
     try:
@@ -69,7 +71,10 @@ def fetch_raw_ticks(symbol: str, limit: int = None) -> pd.DataFrame:
     conn.close()
     
     if not df.empty:
-        df['timestamp'] = pd.to_datetime(df['timestamp'])
+        # FIX: Use format='mixed' to handle ISO strings that may or may not have microseconds
+        # (e.g. "2023-01-01T12:00:00" vs "2023-01-01T12:00:00.123456")
+        # This prevents the ValueError when an exact second timestamp is encountered.
+        df['timestamp'] = pd.to_datetime(df['timestamp'], format='mixed')
         df = df.set_index('timestamp').sort_index()
     
     return df

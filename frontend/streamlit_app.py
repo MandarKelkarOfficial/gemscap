@@ -67,7 +67,16 @@ while True:
         with col1:
             if data_y:
                 df_y = pd.DataFrame(data_y)
-                fig_y = px.line(df_y, x='timestamp', y='close', title=f"{symbol_y} Price")
+                # CANDLESTICK CHART FOR Y
+                fig_y = go.Figure(data=[go.Candlestick(
+                    x=df_y['timestamp'],
+                    open=df_y['open'],
+                    high=df_y['high'],
+                    low=df_y['low'],
+                    close=df_y['close'],
+                    name=symbol_y
+                )])
+                fig_y.update_layout(title=f"{symbol_y} Price", xaxis_rangeslider_visible=False, height=400)
                 st.plotly_chart(fig_y, use_container_width=True)
             else:
                 st.info(f"Waiting for data: {symbol_y}...")
@@ -77,7 +86,16 @@ while True:
         with col2:
             if data_x:
                 df_x = pd.DataFrame(data_x)
-                fig_x = px.line(df_x, x='timestamp', y='close', title=f"{symbol_x} Price")
+                # CANDLESTICK CHART FOR X
+                fig_x = go.Figure(data=[go.Candlestick(
+                    x=df_x['timestamp'],
+                    open=df_x['open'],
+                    high=df_x['high'],
+                    low=df_x['low'],
+                    close=df_x['close'],
+                    name=symbol_x
+                )])
+                fig_x.update_layout(title=f"{symbol_x} Price", xaxis_rangeslider_visible=False, height=400)
                 st.plotly_chart(fig_x, use_container_width=True)
             else:
                 st.info(f"Waiting for data: {symbol_x}...")
